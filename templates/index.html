@@ -1,0 +1,12 @@
+<form action="/add" method="post">
+    <input type="text" name="name" placeholder="店名・スポット名" required>
+    <input type="text" name="area" placeholder="エリア（例：渋谷、横浜）" required>
+    <select name="category" required>
+        <option value="">ジャンルを選択</option>
+        <option value="カフェ">カフェ</option>
+        <option value="レストラン">飲食店</option>
+        <option value="観光スポット">観光スポット</option>
+    </select>
+    <textarea name="memo" placeholder="メモ"></textarea>
+    <button type="submit">登録する</button>
+</form>
