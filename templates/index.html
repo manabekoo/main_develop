@@ -10,3 +10,11 @@
     <textarea name="memo" placeholder="メモ"></textarea>
     <button type="submit">登録する</button>
 </form>
+
+{% for spot in spots %}
+        <div class="form-group">
+            <p>{{ spot["name"] }}</p>
+            <p>{{ spot["area"] }} / {{ spot["category"] }}</p>
+            <p>{{ spot["memo"] }}</p>
+        </div>
+{% endfor %}
