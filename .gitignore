@@ -1,0 +1,8 @@
+.venv/
+main_develop/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+*.db
+.DS_Store
