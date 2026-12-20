@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect, url_for
 
 DB_PATH = "spots.db"
 
@@ -24,6 +24,7 @@ def init_db():
             )
             """
         )
+        # 表の作成を確定する
         conn.commit()
     # 途中でエラーが起きても、最後に必ずデータベースとの接続を閉じてファイルを安全に開放するための構文(try～finally:...close())
     finally:
@@ -33,6 +34,35 @@ def init_db():
 def index():
     return render_template("index.html", spots=[])
 
+# /addにPOSTで届いたリクエストのみをregister()で処理する
+@app.route("/add", methods=["POST"])
+def register():
+    # strip()で文字列の両端にある余白・改行を取り除く(or ""でNone.strip() でエラーになるのを防ぐ)
+    name = (request.form.get("name") or "").strip()
+    area = (request.form.get("area") or "").strip()
+    genre = (request.form.get("category") or "").strip()
+    memo = (request.form.get("memo") or "").strip()
+    if not name:
+        # nameが空だった場合、DB保存をスキップしてトップページへ戻す
+        return redirect(url_for("index"))
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        cursor = conn.cursor()
+        # INTOで表にデータを追加する
+        cursor.execute(
+            """
+            INSERT INTO spots(name, area, genre, memo)
+            VALUES(?, ?, ?, ?)
+            """,
+            (name, area, genre, memo),
+        )
+        # 表へデータの追加を確定する
+        conn.commit()
+    finally:
+        conn.close()
+
+    return redirect(url_for("index"))
 
 if __name__ == "__main__":
     init_db()
