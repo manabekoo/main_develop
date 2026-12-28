@@ -1,20 +1,39 @@
-<form action="/add" method="post">
-    <input type="text" name="name" placeholder="店名・スポット名" required>
-    <input type="text" name="area" placeholder="エリア（例：渋谷、横浜）" required>
-    <select name="category" required>
-        <option value="">ジャンルを選択</option>
-        <option value="カフェ">カフェ</option>
-        <option value="レストラン">飲食店</option>
-        <option value="観光スポット">観光スポット</option>
-    </select>
-    <textarea name="memo" placeholder="メモ"></textarea>
-    <button type="submit">登録する</button>
-</form>
+<!DOCTYPE html>
+<html lang="ja">
 
-{% for spot in spots %}
-        <div class="form-group">
-            <p>{{ spot["name"] }}</p>
-            <p>{{ spot["area"] }} / {{ spot["category"] }}</p>
-            <p>{{ spot["memo"] }}</p>
-        </div>
-{% endfor %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width">
+    <title>スポットメモ</title>
+</head>
+
+<body>
+    <h1>スポットメモ</h1>
+    <form action="/add" method="post">
+        <input type="text" name="name" placeholder="店名・スポット名" required>
+        <input type="text" name="area" placeholder="エリア（例：渋谷、横浜）" required>
+        <select name="genre" required>
+            <option value="">ジャンルを選択</option>
+            <option value="カフェ">カフェ</option>
+            <option value="レストラン">飲食店</option>
+            <option value="観光スポット">観光スポット</option>
+        </select>
+        <textarea name="memo" placeholder="メモ"></textarea>
+        <button type="submit">登録する</button>
+    </form>
+
+    <hr>
+
+    {% for spot in spots %}
+    <div class="form-group">
+        <p>{{ "=====================" }}</p>
+        <p>{{ spot["name"] }}</p>
+        <p>{{ spot["area"] }} / {{ spot["genre"] }}</p>
+        <p>{{ spot["memo"] }}</p>
+    </div>
+    {% else %}
+    <p>まだスポットが登録されていません。</p>
+    {% endfor %}
+</body>
+
+</html>
