@@ -36,16 +36,34 @@ def index():
     conn = sqlite3.connect(DB_PATH)
     # 取得した1行データを、番号（タプル）ではなく『列名（辞書っぽいキー）』で取り出せるようにする設定
     conn.row_factory = sqlite3.Row
+    name = (request.args.get("name") or "").strip()
+    area = (request.args.get("area") or "").strip()
+    genre = (request.args.get("genre") or "").strip()
+    # 最終的に DB に渡す「命令文」
+    sql = "SELECT * FROM spots"
+    # WHERE の後ろにつなぐ「条件の部品」
+    conditions = []
+    # 条件の中の ? にあとからはめる「実際の検索語」
+    params = []
+    if name:
+        # ?は完全一致、LIKE ?は部分一致、%は前後に何文字か異なる文字があっても良いと言う意味
+        conditions.append("name LIKE ?")
+        params.append(f"%{name}%")
+    if area:
+        conditions.append("area LIKE ?")
+        params.append(f"%{area}%")
+    if genre:
+        conditions.append("genre = ?")
+        params.append(genre)
+
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY id DESC"
+
     try:
         cursor = conn.cursor()
         # spots表から表示用の列を取得する
-        cursor.execute(
-            """
-            SELECT id, name, area, genre, memo
-            FROM spots
-            ORDER BY id DESC
-            """
-        )
+        cursor.execute(sql, params)
         # fetchall()で取得した結果を全て取り出す
         spots = cursor.fetchall()
         if app.debug:
@@ -54,9 +72,15 @@ def index():
         conn.close()
 
     # templates/index.html の型紙に、spots（DB から取ってきたデータ）を流し込んで、ブラウザに返す HTML を完成させる処理
-    return render_template("index.html", spots=spots)
+    return render_template(
+        "index.html",
+        spots=spots,
+        name=name,
+        area=area,
+        genre=genre,
+    )
 
-# /addにPOSTで届いたリクエストのみをregister()で処理する
+# /add(宛先)にPOST(と言う送信方法)で届いたリクエストのみをregister()で処理する
 @app.route("/add", methods=["POST"])
 def register():
     # strip()で文字列の両端にある余白・改行を取り除く(or ""でNone.strip() でエラーになるのを防ぐ)

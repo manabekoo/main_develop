@@ -15,14 +15,30 @@
         <select name="genre" required>
             <option value="">ジャンルを選択</option>
             <option value="カフェ">カフェ</option>
-            <option value="レストラン">飲食店</option>
+            <option value="飲食店">飲食店</option>
             <option value="観光スポット">観光スポット</option>
         </select>
-        <textarea name="memo" placeholder="メモ"></textarea>
+        <div style="margin-top: 10px;">
+            <textarea name="memo" placeholder="メモ"></textarea>
+        </div>
         <button type="submit">登録する</button>
     </form>
 
     <hr>
+
+    <h3>絞り込み機能</h3>
+    <form action="{{ url_for('index') }}" method="get">
+        <input type="text" name="name" value="{{ name or '' }}" placeholder="店名・スポット名">
+        <input type="text" name="area" value="{{ area or '' }}" placeholder="エリア（例：渋谷、横浜）">
+        <select name="genre">
+            <option value="">ジャンルを選択</option>
+            <option value="カフェ" {% if genre=="カフェ" %}selected{% endif %}>カフェ</option>
+            <option value="飲食店" {% if genre=="飲食店" %}selected{% endif %}>飲食店</option>
+            <option value="観光スポット" {% if genre=="観光スポット" %}selected{% endif %}>観光スポット</option>
+        </select>
+        <button type="submit">絞り込む</button>
+        <a href="{{ url_for('index') }}">解除</a>
+    </form>
 
     {% for spot in spots %}
     <div class="form-group">
